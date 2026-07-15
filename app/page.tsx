@@ -1,11 +1,18 @@
 "use client";
-import TodoCard from "@/components/TodoCard";
 
-const todos = [
+import { useState } from "react";
+
+import TodoCard from "@/components/TodoCard";
+import TodoDrawer from "@/components/TodoDrawer";
+import DeleteDialog from "@/components/DeleteDialog";
+
+import { Todo } from "@/types/todo";
+
+const initialTodos: Todo[] = [
   {
     id: 1,
     title: "Wash dishes and fork",
-    description: "just wash",
+    description: "Just wash",
     completed: false,
   },
   {
@@ -29,36 +36,104 @@ const todos = [
 ];
 
 export default function Home() {
-  return (
-    <main className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-8">
-          <div>
-            <h1 className="text-4xl font-bold">Task Dashboard</h1>
+  const [todos, setTodos] = useState(initialTodos);
 
-            <p className="text-gray-600 mt-2">
-              Manage, update, and deploy your task collection.
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const [selectedTodo, setSelectedTodo] = useState<Todo | null>(null);
+
+  function openAddDrawer() {
+    setEditingTodo(null);
+    setDrawerOpen(true);
+  }
+
+  function openEditDrawer(todo: Todo) {
+    setEditingTodo(todo);
+    setDrawerOpen(true);
+  }
+
+  function handleSave(todo: Todo) {
+    if (editingTodo) {
+      setTodos((prev) =>
+        prev.map((item) => (item.id === todo.id ? todo : item)),
+      );
+    } else {
+      setTodos((prev) => [...prev, todo]);
+    }
+
+    setDrawerOpen(false);
+    setEditingTodo(null);
+  }
+
+  function handleDelete(todo: Todo) {
+    setSelectedTodo(todo);
+    setDeleteOpen(true);
+  }
+
+  function confirmDelete() {
+    if (!selectedTodo) return;
+
+    setTodos((prev) => prev.filter((todo) => todo.id !== selectedTodo.id));
+
+    setSelectedTodo(null);
+  }
+
+  return (
+    <main className="min-h-screen bg-slate-100">
+      <div className="max-w-7xl mx-auto px-8 py-10">
+        {/* Header */}
+
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
+          <div>
+            <h1 className="text-5xl font-bold">Tasks Dashboard</h1>
+
+            <p className="text-gray-500 mt-2">
+              Manage, update and deploy your task collection.
             </p>
           </div>
 
-          <button className="bg-black text-white px-5 py-2 rounded-lg hover:bg-gray-800">
+          <button
+            onClick={openAddDrawer}
+            className="rounded-xl bg-black px-6 py-3 text-white hover:bg-gray-800 transition"
+          >
             + Add Todo
           </button>
         </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {/* Todo Grid */}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
           {todos.map((todo) => (
             <TodoCard
               key={todo.id}
               todo={todo}
-              onEdit={() => alert("Edit")}
-              onDelete={() => alert("Delete")}
+              onEdit={() => openEditDrawer(todo)}
+              onDelete={() => handleDelete(todo)}
             />
           ))}
         </div>
       </div>
+
+      {/* Drawer */}
+
+      <TodoDrawer
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        editingTodo={editingTodo}
+        onSave={handleSave}
+      />
+
+      {/* Delete Dialog */}
+
+      <DeleteDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        onConfirm={confirmDelete}
+      />
     </main>
   );
 }

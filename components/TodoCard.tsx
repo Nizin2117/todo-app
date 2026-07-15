@@ -1,47 +1,47 @@
-type Todo = {
-  id: number;
-  title: string;
-  description: string;
-  completed: boolean;
-};
+"use client";
 
-type TodoCardProps = {
+import { Pencil, Trash2, Circle, CheckCircle2 } from "lucide-react";
+import { Todo } from "@/types/todo";
+
+type Props = {
   todo: Todo;
   onEdit: () => void;
   onDelete: () => void;
 };
 
-export default function TodoCard({ todo, onEdit, onDelete }: TodoCardProps) {
+export default function TodoCard({ todo, onEdit, onDelete }: Props) {
   return (
-    <div className="bg-white rounded-xl shadow-md p-5 border hover:shadow-lg transition">
-      <div className="flex justify-between items-start">
-        <h2 className="text-lg font-semibold">{todo.title}</h2>
+    <div className="bg-white rounded-2xl shadow-sm border hover:shadow-lg transition">
+      <div className="p-5">
+        <div className="flex gap-3">
+          {todo.completed ? (
+            <CheckCircle2 className="text-green-500 mt-1" size={22} />
+          ) : (
+            <Circle className="text-gray-300 mt-1" size={22} />
+          )}
 
-        <span
-          className={`text-xs px-2 py-1 rounded-full ${
-            todo.completed
-              ? "bg-green-100 text-green-700"
-              : "bg-yellow-100 text-yellow-700"
-          }`}
-        >
-          {todo.completed ? "Completed" : "Pending"}
-        </span>
+          <div className="flex-1">
+            <h2 className="font-semibold text-lg">{todo.title}</h2>
+
+            <p className="text-gray-500 text-sm mt-2">{todo.description}</p>
+          </div>
+        </div>
       </div>
 
-      <p className="text-gray-600 mt-3">{todo.description}</p>
-
-      <div className="flex justify-end gap-2 mt-6">
+      <div className="border-t px-5 py-4 flex justify-end gap-2">
         <button
           onClick={onEdit}
-          className="px-3 py-1 rounded bg-gray-100 hover:bg-gray-200"
+          className="flex items-center gap-2 border rounded-lg px-3 py-2 hover:bg-gray-100"
         >
+          <Pencil size={16} />
           Edit
         </button>
 
         <button
           onClick={onDelete}
-          className="px-3 py-1 rounded bg-red-500 text-white hover:bg-red-600"
+          className="flex items-center gap-2 bg-red-100 text-red-600 rounded-lg px-3 py-2 hover:bg-red-200"
         >
+          <Trash2 size={16} />
           Delete
         </button>
       </div>
